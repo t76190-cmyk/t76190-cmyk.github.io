@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>「暴力」と認識される行為ランキング 1999-2023</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: -apple-system, "Hiragino Kaku Gothic ProN", "Noto Sans CJK JP", sans-serif; background:#f6f4ef; color:#222; }
+  .wrap { max-width: 560px; margin: 0 auto; padding: 20px 14px 40px; }
+  h1 { font-size: 20px; line-height: 1.5; margin: 6px 0 4px; }
+  .sub { font-size: 12px; color:#666; line-height: 1.7; margin-bottom: 16px; }
+  .ctl { display:flex; align-items:center; gap:10px; margin: 14px 0 18px; }
+  .ctl label { font-size: 13px; font-weight: 700; }
+  select { font-size: 16px; padding: 8px 10px; border-radius: 8px; border: 1px solid #bbb; background:#fff; flex: 1; }
+  .row { display:flex; align-items:center; gap:10px; background:#fff; border-radius: 12px; padding: 10px 12px; margin-bottom: 8px; box-shadow: 0 1px 3px rgba(0,0,0,.06); }
+  .rank { font-size: 18px; font-weight: 800; width: 30px; text-align:center; color:#17375e; }
+  .row.top1 .rank { color:#c0392b; }
+  .main { flex:1; min-width:0; }
+  .label { font-size: 13.5px; line-height: 1.45; }
+  .bar { height: 6px; background:#eee; border-radius: 3px; margin-top: 6px; }
+  .bar i { display:block; height:100%; background:#e67e22; border-radius:3px; }
+  .row.top1 .bar i { background:#c0392b; }
+  .pct { font-size: 17px; font-weight: 800; white-space:nowrap; }
+  .move { font-size: 11px; width: 64px; text-align:right; line-height:1.5; white-space:nowrap; }
+  .up { color:#1e8449; font-weight:700; }
+  .down { color:#2471a3; font-weight:700; }
+  .flat { color:#999; }
+  .new { color:#b7950b; font-weight:700; }
+  .pt { color:#888; font-weight:400; }
+  h2 { font-size: 15px; margin: 28px 0 8px; }
+  .trend { background:#fff; border-radius:12px; padding: 12px 14px; box-shadow: 0 1px 3px rgba(0,0,0,.06); }
+  .trend .t { font-size: 13px; font-weight:700; margin-top: 10px; }
+  .trend .t:first-child { margin-top: 0; }
+  .trend .vals { font-size: 12px; color:#555; line-height: 1.8; }
+  .note { font-size: 11.5px; color:#777; line-height: 1.8; margin-top: 18px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>「暴力」と認識される行為ランキング</h1>
+  <div class="sub">内閣府「男女間における暴力に関する調査」（1999〜2023・全9回）。数値は「どんな場合でも暴力にあたると思う」と答えた人の割合（％）。矢印は前回調査との順位・ポイントの動き。</div>
+  <div class="ctl">
+    <label for="year">年度</label>
+    <select id="year"></select>
+  </div>
+  <div id="list"></div>
+
+  <h2>殿堂入り（推移のみ・ランキングから除外）</h2>
+  <div class="trend" id="trend"></div>
+
+  <div class="note">
+    除外した3項目は、聞くまでもなく定義上「暴力」にあたるものとして別枠にした。「身体を押す」「相手や家族を傷つけるなどと告げておどす」は2023年から、「他の異性との会話を許さない」など5項目は2014年からの項目。「見たくないのにポルノを見せる」は2011年までの項目。2023年のみ対象年齢が18〜59歳（他は20歳以上）など、回により条件が異なるため、順位よりも割合の動きで見るのがおすすめ。出典：内閣府 男女間における暴力に関する調査 各回集計結果。
+  </div>
+</div>
+<script>
+const YEARS = ["1999", "2002", "2005", "2008", "2011", "2014", "2017", "2020", "2023"];
+const LABELS = ["1999年（平成11）", "2002年（平成14）", "2005年（平成17）", "2008年（平成20）", "2011年（平成23）", "2014年（平成26）", "2017年（平成29）", "2020年（令和2）", "2023年（令和5）"];
+const DATA = {"平手で打つ": [55.8, 73.7, 56.9, 58.4, 59.6, 66.5, 72.4, 82.2, 86.9], "身体を押す": [null, null, null, null, null, null, null, null, 59.2], "なぐるふりをして、おどす": [45.1, 55.5, 49.0, 52.5, 52.3, 58.2, 60.5, 72.7, 79.6], "大声でどなる": [29.5, 38.0, 37.2, 40.3, 41.2, 34.3, 39.5, 53.0, 58.8], "他の異性との会話を許さない": [null, null, null, null, null, 38.5, 47.3, 59.4, 64.2], "家族や友人との関わりを持たせない": [null, null, null, null, null, 66.3, 59.2, 72.0, 77.1], "交友関係や行き先、電話・メールなどを細かく監視する": [30.5, 38.5, 37.6, 42.1, 39.8, 46.4, 55.2, 68.3, 69.9], "職場に行くことを妨害したり、外出先を制限する": [null, null, null, null, null, 69.3, 68.8, 80.3, 82.8], "何を言っても長期間無視し続ける": [36.7, 38.7, 41.2, 43.6, 44.5, 45.1, 57.3, 70.9, 74.6], "「誰のおかげで生活できるんだ」とか、「甲斐性なし」と言う": [39.4, 48.1, 45.6, 49.3, 49.7, 54.9, 63.1, 76.4, 81.1], "相手や家族を傷つけるなどと告げておどす": [null, null, null, null, null, null, null, null, 92.9], "家計に必要な生活費を渡さない": [null, null, null, null, null, 62.1, 68.2, 79.2, 81.1], "嫌がっているのに性的な行為を強要する": [60.0, 68.8, 69.1, 70.4, 72.0, 77.1, 77.3, 88.3, 91.8], "避妊に協力しない": [null, null, null, null, null, 61.6, 67.4, 80.6, 88.4], "見たくないのに、ポルノビデオやポルノ雑誌を見せる（平成23年度まで）": [42.2, 50.9, 51.8, 54.3, 55.7, null, null, null, null]};
+const TREND = {"足でける": [76.9, 83.1, 79.2, 80.4, 79.5, 83.3, 85.0, 90.5, 91.2], "身体を傷つける可能性のある物でなぐる": [88.9, 92.9, 92.1, 93.0, 93.1, 94.8, 93.2, 97.6, 96.7], "刃物などを突きつけて、おどす": [86.8, 92.1, 91.2, 91.5, 91.4, 92.8, 90.9, 96.4, 96.6]};
+const sel = document.getElementById('year');
+LABELS.forEach((l,i)=>{ const o=document.createElement('option'); o.value=i; o.textContent=l; sel.appendChild(o); });
+sel.value = YEARS.length - 1;
+
+function ranking(yi){
+  return Object.keys(DATA).filter(k=>DATA[k][yi]!=null)
+    .map(k=>({label:k, v:DATA[k][yi]})).sort((a,b)=>b.v-a.v);
+}
+function render(){
+  const yi = +sel.value;
+  const cur = ranking(yi);
+  const prev = yi>0 ? ranking(yi-1) : [];
+  const prevRank = {}; prev.forEach((r,i)=>prevRank[r.label]=i+1);
+  const list = document.getElementById('list');
+  list.innerHTML = '';
+  cur.slice(0,15).forEach((r,i)=>{
+    let mv;
+    if (yi===0) mv = '<span class="flat">―</span>';
+    else if (!(r.label in prevRank)) mv = '<span class="new">NEW</span>';
+    else {
+      const d = prevRank[r.label] - (i+1);
+      const pt = r.v - DATA[r.label][yi-1];
+      const pts = '<br><span class="pt">' + (pt>=0?'+':'') + pt.toFixed(1) + 'pt</span>';
+      if (d>0) mv = '<span class="up">↑' + d + '</span>' + pts;
+      else if (d<0) mv = '<span class="down">↓' + (-d) + '</span>' + pts;
+      else mv = '<span class="flat">→0</span>' + pts;
+    }
+    const row = document.createElement('div');
+    row.className = 'row' + (i===0 ? ' top1' : '');
+    row.innerHTML = '<div class="rank">' + (i+1) + '</div>' +
+      '<div class="main"><div class="label">' + r.label + '</div>' +
+      '<div class="bar"><i style="width:' + r.v + '%"></i></div></div>' +
+      '<div class="pct">' + r.v.toFixed(1) + '%</div>' +
+      '<div class="move">' + mv + '</div>';
+    list.appendChild(row);
+  });
+}
+sel.addEventListener('change', render);
+render();
+
+const tr = document.getElementById('trend');
+Object.keys(TREND).forEach(k=>{
+  const vals = TREND[k].map((v,i)=> v==null ? null : YEARS[i].slice(2) + '年 ' + v.toFixed(1) + '%').filter(x=>x).join(' → ');
+  const d = document.createElement('div');
+  d.innerHTML = '<div class="t">' + k + '</div><div class="vals">' + vals + '</div>';
+  tr.appendChild(d);
+});
+</script>
+</body>
+</html>
