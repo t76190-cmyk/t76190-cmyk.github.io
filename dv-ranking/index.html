@@ -60,7 +60,7 @@ const DATA = {"平手で打つ": [55.8, 73.7, 56.9, 58.4, 59.6, 66.5, 72.4, 82.2
 const TREND = {"足でける": [76.9, 83.1, 79.2, 80.4, 79.5, 83.3, 85.0, 90.5, 91.2], "身体を傷つける可能性のある物でなぐる": [88.9, 92.9, 92.1, 93.0, 93.1, 94.8, 93.2, 97.6, 96.7], "刃物などを突きつけて、おどす": [86.8, 92.1, 91.2, 91.5, 91.4, 92.8, 90.9, 96.4, 96.6]};
 const sel = document.getElementById('year');
 LABELS.forEach((l,i)=>{ const o=document.createElement('option'); o.value=i; o.textContent=l; sel.appendChild(o); });
-sel.value = YEARS.length - 1;
+sel.value = 0;
 
 function ranking(yi){
   return Object.keys(DATA).filter(k=>DATA[k][yi]!=null)
